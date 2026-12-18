@@ -1,0 +1,100 @@
+{
+  "trained_at_utc": "2026-12-18T20:48:31.627471+00:00",
+  "dataset": {
+    "total_samples": 7043,
+    "train_samples": 5634,
+    "holdout_samples": 1409,
+    "positive_rate": 0.2654,
+    "num_features": 19
+  },
+  "validation": {
+    "strategy": "StratifiedKFold",
+    "n_splits": 5,
+    "test_size": 0.2,
+    "random_state": 42,
+    "selection_metric": "roc_auc",
+    "tie_breaker_metric": "f1"
+  },
+  "best_model": "random_forest",
+  "cv_results": {
+    "logistic_regression": {
+      "roc_auc": {
+        "mean": 0.8459,
+        "std": 0.0139
+      },
+      "f1": {
+        "mean": 0.6281,
+        "std": 0.0259
+      },
+      "precision": {
+        "mean": 0.5167,
+        "std": 0.0207
+      },
+      "recall": {
+        "mean": 0.8013,
+        "std": 0.0424
+      },
+      "fit_time_seconds": {
+        "mean": 0.0406,
+        "std": 0.005
+      }
+    },
+    "random_forest": {
+      "roc_auc": {
+        "mean": 0.8468,
+        "std": 0.0101
+      },
+      "f1": {
+        "mean": 0.6338,
+        "std": 0.0168
+      },
+      "precision": {
+        "mean": 0.5375,
+        "std": 0.0166
+      },
+      "recall": {
+        "mean": 0.7726,
+        "std": 0.0256
+      },
+      "fit_time_seconds": {
+        "mean": 0.496,
+        "std": 0.0556
+      }
+    },
+    "xgboost": {
+      "roc_auc": {
+        "mean": 0.8459,
+        "std": 0.0123
+      },
+      "f1": {
+        "mean": 0.6322,
+        "std": 0.0189
+      },
+      "precision": {
+        "mean": 0.5364,
+        "std": 0.0158
+      },
+      "recall": {
+        "mean": 0.7699,
+        "std": 0.0288
+      },
+      "fit_time_seconds": {
+        "mean": 0.2741,
+        "std": 0.0797
+      }
+    }
+  },
+  "holdout_results": {
+    "model": "random_forest",
+    "roc_auc": 0.8408,
+    "f1": 0.6272,
+    "precision": 0.5253,
+    "recall": 0.7781,
+    "confusion_matrix": {
+      "tn": 772,
+      "fp": 263,
+      "fn": 83,
+      "tp": 291
+    }
+  }
+}
