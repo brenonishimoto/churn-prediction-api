@@ -1,1 +1,1 @@
-"""Módulos de engenharia e pré-processamento de features."""
+"""Feature engineering and preprocessing modules."""

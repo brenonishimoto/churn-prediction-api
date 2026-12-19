@@ -1,4 +1,4 @@
-"""Pré-processamento encapsulado em ColumnTransformer e Pipeline."""
+"""Preprocessing encapsulated in a ColumnTransformer and Pipeline."""
 
 from __future__ import annotations
 
@@ -16,13 +16,13 @@ from src.config import (
 
 
 def build_preprocessor() -> ColumnTransformer:
-    """Constrói o ColumnTransformer sem data leakage.
+    """Build a leakage-free ColumnTransformer.
 
-    - Numéricas contínuas: imputação pela mediana + StandardScaler.
-    - Numérica binária pré-codificada (SeniorCitizen): imputação pela moda,
-      preservando a representação 0/1.
-    - Categóricas nominais: imputação pela moda + OneHotEncoder com
-      ``handle_unknown="ignore"`` para robustez em produção.
+    - Continuous numeric features: median imputation + StandardScaler.
+    - Pre-encoded binary numeric feature (SeniorCitizen): most-frequent
+      imputation, preserving its 0/1 numeric representation.
+    - Nominal categorical features: most-frequent imputation + OneHotEncoder
+      with ``handle_unknown="ignore"`` for production resilience.
     """
     numeric_pipeline = Pipeline(
         steps=[
@@ -59,7 +59,7 @@ def build_preprocessor() -> ColumnTransformer:
 
 
 def build_model_pipeline(estimator: BaseEstimator) -> Pipeline:
-    """Encapsula pré-processamento e estimador em um único Pipeline."""
+    """Wrap preprocessing and estimator into a single scikit-learn Pipeline."""
     return Pipeline(
         steps=[
             ("preprocessor", build_preprocessor()),

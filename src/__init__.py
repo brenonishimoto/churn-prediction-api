@@ -1,1 +1,1 @@
-"""Pacote principal do projeto churn-prediction-api."""
+"""Core package for churn-prediction-api."""

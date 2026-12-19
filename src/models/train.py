@@ -1,4 +1,4 @@
-"""Treinamento, validação cruzada estratificada e serialização do melhor modelo."""
+"""Model training, stratified cross-validation, and best-pipeline serialization."""
 
 from __future__ import annotations
 
@@ -49,12 +49,12 @@ CANDIDATE_MODELS: tuple[str, ...] = (
 
 
 def compute_scale_pos_weight(y: pd.Series | np.ndarray) -> float:
-    """Calcula a razão negativos/positivos para balanceamento no XGBoost."""
+    """Compute the negative-to-positive class ratio for XGBoost balancing."""
     y_arr = np.asarray(y)
     positive_count = int((y_arr == 1).sum())
     negative_count = int((y_arr == 0).sum())
     if positive_count == 0:
-        raise ValueError("Não há amostras positivas para calcular scale_pos_weight.")
+        raise ValueError("No positive samples available to compute scale_pos_weight.")
     return float(negative_count / positive_count)
 
 
@@ -64,7 +64,7 @@ def build_estimator(
     scale_pos_weight: float | None = None,
     random_state: int = RANDOM_STATE,
 ) -> BaseEstimator:
-    """Instancia um estimador configurado com tratamento de desbalanceamento."""
+    """Instantiate a classifier configured with class-imbalance handling."""
     if model_name == "logistic_regression":
         return LogisticRegression(
             class_weight="balanced",
@@ -96,7 +96,7 @@ def build_estimator(
             n_jobs=-1,
         )
 
-    raise ValueError(f"Modelo não suportado: '{model_name}'.")
+    raise ValueError(f"Unsupported model: '{model_name}'.")
 
 
 def _summarize_metric(values: list[float]) -> dict[str, float]:
@@ -114,10 +114,10 @@ def evaluate_model_cv(
     *,
     random_state: int = RANDOM_STATE,
 ) -> dict[str, Any]:
-    """Avalia um modelo candidato via Stratified K-Fold sem data leakage.
+    """Evaluate a candidate model with Stratified K-Fold without data leakage.
 
-    Tanto o pré-processamento quanto o ``scale_pos_weight`` do XGBoost são
-    ajustados estritamente sobre a partição de treino de cada fold.
+    Both preprocessing statistics and XGBoost ``scale_pos_weight`` are computed
+    strictly on each fold's training split.
     """
     roc_auc_scores: list[float] = []
     f1_scores: list[float] = []
@@ -196,7 +196,7 @@ def evaluate_model_cv(
 
 
 def select_best_model(cv_results: dict[str, dict[str, Any]]) -> str:
-    """Seleciona o melhor modelo por AUC-ROC médio (F1-score como desempate)."""
+    """Select the best model by mean ROC-AUC, using mean F1-score as tie-breaker."""
     return max(
         cv_results,
         key=lambda name: (
@@ -215,7 +215,7 @@ def evaluate_holdout(
     *,
     random_state: int = RANDOM_STATE,
 ) -> dict[str, Any]:
-    """Avalia o modelo selecionado no conjunto de teste holdout intocado."""
+    """Evaluate the selected model on the untouched holdout test set."""
     train_spw = compute_scale_pos_weight(y_train) if model_name == "xgboost" else None
     estimator = build_estimator(
         model_name,
@@ -265,7 +265,7 @@ def train_and_save(
     model_path: Path = MODEL_PATH,
     metrics_path: Path = METRICS_PATH,
 ) -> dict[str, Any]:
-    """Executa o fluxo completo de treino, comparação, avaliação e serialização."""
+    """Run the end-to-end training, comparison, holdout evaluation, and export flow."""
     X, y = load_and_clean_data(data_path)
 
     X_train, X_test, y_train, y_test = train_test_split(
@@ -276,7 +276,7 @@ def train_and_save(
         random_state=RANDOM_STATE,
     )
     logger.info(
-        "Split estratificado concluído: treino=%d amostras, holdout=%d amostras.",
+        "Stratified split completed: train=%d samples, holdout=%d samples.",
         len(y_train),
         len(y_test),
     )
@@ -299,7 +299,7 @@ def train_and_save(
 
     best_model_name = select_best_model(cv_results)
     logger.info(
-        "Melhor modelo selecionado (critério: AUC-ROC médio, desempate F1): '%s'.",
+        "Selected best model (criterion: mean ROC-AUC, tie-breaker F1): '%s'.",
         best_model_name,
     )
 
@@ -312,7 +312,7 @@ def train_and_save(
         random_state=RANDOM_STATE,
     )
 
-    # Retreina o Pipeline vencedor em 100% dos dados para maximizar sinal em produção
+    # Refit the winning Pipeline on 100% of the data to maximize production signal
     full_spw = compute_scale_pos_weight(y) if best_model_name == "xgboost" else None
     final_estimator = build_estimator(
         best_model_name,
@@ -326,7 +326,7 @@ def train_and_save(
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
 
     joblib.dump(final_pipeline, model_path)
-    logger.info("Pipeline completo salvo em '%s'.", model_path)
+    logger.info("Saved full Pipeline artifact to '%s'.", model_path)
 
     report: dict[str, Any] = {
         "trained_at_utc": datetime.now(UTC).isoformat(),
@@ -358,39 +358,39 @@ def train_and_save(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    logger.info("Métricas salvas em '%s'.", metrics_path)
+    logger.info("Saved evaluation metrics to '%s'.", metrics_path)
     return report
 
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Treina, compara e serializa o melhor pipeline de previsão de churn."
+            "Train, compare, and serialize the best customer churn pipeline."
         )
     )
     parser.add_argument(
         "--data-path",
         type=Path,
         default=RAW_DATA_PATH,
-        help="Caminho para o CSV bruto do dataset Telco Customer Churn.",
+        help="Path to the raw Telco Customer Churn CSV file.",
     )
     parser.add_argument(
         "--model-path",
         type=Path,
         default=MODEL_PATH,
-        help="Caminho de saída para o pipeline serializado (.joblib).",
+        help="Output path for the serialized Pipeline artifact (.joblib).",
     )
     parser.add_argument(
         "--metrics-path",
         type=Path,
         default=METRICS_PATH,
-        help="Caminho de saída para o relatório de métricas (.json).",
+        help="Output path for the evaluation metrics report (.json).",
     )
     return parser.parse_args()
 
 
 def main() -> None:
-    """Ponto de entrada CLI para treinamento do modelo."""
+    """CLI entry point for model training."""
     configure_logging()
     args = _parse_args()
     train_and_save(

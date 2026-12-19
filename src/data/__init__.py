@@ -1,1 +1,1 @@
-"""Módulos de carregamento e limpeza de dados."""
+"""Data loading and cleaning modules."""

@@ -1,1 +1,1 @@
-"""Módulos de treinamento, avaliação e serialização de modelos."""
+"""Model training, evaluation, and serialization modules."""

@@ -1,1 +1,1 @@
-"""Suíte de testes unitários e de integração."""
+"""Unit and integration test suite."""

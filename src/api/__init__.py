@@ -1,1 +1,1 @@
-"""Aplicação FastAPI e schemas de entrada/saída."""
+"""FastAPI application and request/response schemas."""

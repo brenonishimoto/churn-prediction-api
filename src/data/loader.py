@@ -1,4 +1,4 @@
-"""Carregamento e limpeza dos dados brutos do Telco Customer Churn."""
+"""Raw data loading and deterministic cleaning for Telco Customer Churn."""
 
 from __future__ import annotations
 
@@ -23,17 +23,17 @@ TARGET_MAPPING: dict[str, int] = {"No": 0, "Yes": 1}
 
 
 def load_raw_data(path: Path = RAW_DATA_PATH) -> pd.DataFrame:
-    """Carrega o arquivo CSV bruto do disco validando sua existência."""
+    """Load the raw CSV file from disk after verifying it exists."""
     if not path.exists():
         raise FileNotFoundError(
-            f"Dataset não encontrado em '{path}'. "
-            "Baixe o Telco Customer Churn do Kaggle e salve em "
+            f"Dataset not found at '{path}'. "
+            "Download Telco Customer Churn from Kaggle and save it to "
             "data/raw/telco_churn.csv."
         )
 
     df = pd.read_csv(path)
     logger.info(
-        "Dados brutos carregados de '%s': %d linhas, %d colunas.",
+        "Loaded raw dataset from '%s': %d rows, %d columns.",
         path,
         df.shape[0],
         df.shape[1],
@@ -42,28 +42,28 @@ def load_raw_data(path: Path = RAW_DATA_PATH) -> pd.DataFrame:
 
 
 def clean_data(df: pd.DataFrame, *, require_target: bool = True) -> pd.DataFrame:
-    """Aplica limpeza determinística ao DataFrame de clientes.
+    """Apply deterministic cleaning to a customer DataFrame.
 
-    Etapas aplicadas:
-    - Remove a coluna identificadora ``customerID`` se estiver presente.
-    - Valida a presença de todas as features esperadas.
-    - Converte ``TotalCharges`` (e demais colunas numéricas) para float, tratando
-      strings com espaços em branco como ``NaN`` para imputação posterior dentro
-      do ``Pipeline`` (evitando data leakage e descarte de registros válidos).
-    - Normaliza espaços nas colunas categóricas.
-    - Converte o target ``Churn`` (``Yes``/``No``) para binário (``1``/``0``).
+    Steps performed:
+    - Drop the identifier column ``customerID`` when present.
+    - Validate that all expected feature columns exist.
+    - Coerce ``TotalCharges`` (and other numeric columns) to numeric, turning
+      whitespace-only strings into ``NaN`` so they are safely imputed inside
+      the scikit-learn ``Pipeline`` without data leakage or dropping rows.
+    - Strip surrounding whitespace on categorical string columns.
+    - Map the target ``Churn`` (``Yes``/``No``) to binary integers (``1``/``0``).
     """
     cleaned = df.copy()
 
     if ID_COLUMN in cleaned.columns:
         cleaned = cleaned.drop(columns=[ID_COLUMN])
-        logger.info("Coluna identificadora '%s' removida.", ID_COLUMN)
+        logger.info("Dropped identifier column '%s'.", ID_COLUMN)
 
     expected_features = set(ALL_FEATURES)
     missing_features = sorted(expected_features - set(cleaned.columns))
     if missing_features:
         raise ValueError(
-            f"Colunas de features ausentes no dataset: {missing_features}"
+            f"Missing required feature columns in dataset: {missing_features}"
         )
 
     for col in NUMERIC_FEATURES + BINARY_NUMERIC_FEATURES:
@@ -81,8 +81,8 @@ def clean_data(df: pd.DataFrame, *, require_target: bool = True) -> pd.DataFrame
             (cleaned["TotalCharges"].isna() & (cleaned["tenure"] == 0)).sum()
         )
         logger.info(
-            "TotalCharges possui %d valores ausentes/em branco após coerção numérica "
-            "(%d com tenure == 0). Registros mantidos para imputação no Pipeline.",
+            "TotalCharges has %d missing/blank values after numeric coercion "
+            "(%d with tenure == 0). Rows kept for in-Pipeline imputation.",
             missing_total_charges,
             zero_tenure_missing,
         )
@@ -94,7 +94,7 @@ def clean_data(df: pd.DataFrame, *, require_target: bool = True) -> pd.DataFrame
 
     if require_target:
         if TARGET_COLUMN not in cleaned.columns:
-            raise ValueError(f"Coluna alvo '{TARGET_COLUMN}' ausente no dataset.")
+            raise ValueError(f"Missing target column '{TARGET_COLUMN}' in dataset.")
 
         target_series = cleaned[TARGET_COLUMN]
         if pd.api.types.is_numeric_dtype(target_series):
@@ -102,7 +102,8 @@ def clean_data(df: pd.DataFrame, *, require_target: bool = True) -> pd.DataFrame
             if invalid_mask.any():
                 invalid_values = target_series[invalid_mask].unique().tolist()
                 raise ValueError(
-                    f"Valores inválidos na coluna '{TARGET_COLUMN}': {invalid_values}"
+                    f"Invalid values in target column '{TARGET_COLUMN}': "
+                    f"{invalid_values}"
                 )
             cleaned[TARGET_COLUMN] = target_series.astype(int)
         else:
@@ -113,7 +114,8 @@ def clean_data(df: pd.DataFrame, *, require_target: bool = True) -> pd.DataFrame
                     target_series[mapped_target.isna()].unique().tolist()
                 )
                 raise ValueError(
-                    f"Valores inválidos na coluna '{TARGET_COLUMN}': {invalid_values}"
+                    f"Invalid values in target column '{TARGET_COLUMN}': "
+                    f"{invalid_values}"
                 )
             cleaned[TARGET_COLUMN] = mapped_target.astype(int)
 
@@ -123,7 +125,7 @@ def clean_data(df: pd.DataFrame, *, require_target: bool = True) -> pd.DataFrame
 def load_and_clean_data(
     path: Path = RAW_DATA_PATH,
 ) -> tuple[pd.DataFrame, pd.Series]:
-    """Carrega, limpa e separa features (X) e target binário (y)."""
+    """Load, clean, and split features (X) and binary target (y)."""
     raw_df = load_raw_data(path)
     cleaned_df = clean_data(raw_df, require_target=True)
 
@@ -134,7 +136,7 @@ def load_and_clean_data(
     negative_count = int((y == 0).sum())
     churn_rate = positive_count / len(y) * 100.0
     logger.info(
-        "Dataset pronto para modelagem: %d amostras, %d features | "
+        "Dataset ready for modeling: %d samples, %d features | "
         "Churn=1: %d (%.2f%%), Churn=0: %d (%.2f%%).",
         len(y),
         X.shape[1],

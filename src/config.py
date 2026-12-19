@@ -1,11 +1,11 @@
-"""Configurações centrais, caminhos e schema de features do projeto."""
+"""Central project configuration, paths, feature schema, and thresholds."""
 
 from __future__ import annotations
 
 import logging
 from pathlib import Path
 
-# Diretórios e artefatos
+# Directories and artifacts
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DATA_PATH = DATA_DIR / "raw" / "telco_churn.csv"
@@ -13,12 +13,12 @@ MODELS_DIR = PROJECT_ROOT / "models"
 MODEL_PATH = MODELS_DIR / "model.joblib"
 METRICS_PATH = MODELS_DIR / "metrics.json"
 
-# Reprodutibilidade e validação
+# Reproducibility and validation
 RANDOM_STATE = 42
 CV_FOLDS = 5
 TEST_SIZE = 0.2
 
-# Definição de schema do dataset Telco Customer Churn
+# Telco Customer Churn dataset schema
 ID_COLUMN = "customerID"
 TARGET_COLUMN = "Churn"
 
@@ -52,14 +52,14 @@ ALL_FEATURES: tuple[str, ...] = (
     NUMERIC_FEATURES + BINARY_NUMERIC_FEATURES + CATEGORICAL_FEATURES
 )
 
-# Threshold binário e faixas de risco usadas no treino e na camada de inferência
+# Binary decision threshold and risk tiers shared by training and inference
 PREDICTION_THRESHOLD = 0.5
 RISK_LOW_THRESHOLD = 0.35
 RISK_HIGH_THRESHOLD = 0.65
 
 
 def configure_logging(level: int = logging.INFO) -> None:
-    """Configura o logging padrão do projeto sem duplicar handlers."""
+    """Configure standard project logging without duplicating handlers."""
     root_logger = logging.getLogger()
     if root_logger.handlers:
         root_logger.setLevel(level)
