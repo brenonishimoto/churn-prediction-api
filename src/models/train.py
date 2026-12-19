@@ -30,6 +30,7 @@ from src.config import (
     CV_FOLDS,
     METRICS_PATH,
     MODEL_PATH,
+    PREDICTION_THRESHOLD,
     RANDOM_STATE,
     RAW_DATA_PATH,
     TEST_SIZE,
@@ -147,7 +148,7 @@ def evaluate_model_cv(
         fit_times.append(perf_counter() - start)
 
         y_val_proba = pipeline.predict_proba(X_fold_val)[:, 1]
-        y_val_pred = (y_val_proba >= 0.5).astype(int)
+        y_val_pred = (y_val_proba >= PREDICTION_THRESHOLD).astype(int)
 
         roc_auc_scores.append(float(roc_auc_score(y_fold_val, y_val_proba)))
         f1_scores.append(float(f1_score(y_fold_val, y_val_pred, zero_division=0)))
@@ -225,7 +226,7 @@ def evaluate_holdout(
     pipeline.fit(X_train, y_train)
 
     y_test_proba = pipeline.predict_proba(X_test)[:, 1]
-    y_test_pred = (y_test_proba >= 0.5).astype(int)
+    y_test_pred = (y_test_proba >= PREDICTION_THRESHOLD).astype(int)
     tn, fp, fn, tp = confusion_matrix(y_test, y_test_pred).ravel()
 
     holdout_metrics = {
@@ -341,6 +342,7 @@ def train_and_save(
             "n_splits": CV_FOLDS,
             "test_size": TEST_SIZE,
             "random_state": RANDOM_STATE,
+            "prediction_threshold": PREDICTION_THRESHOLD,
             "selection_metric": "roc_auc",
             "tie_breaker_metric": "f1",
         },

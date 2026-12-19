@@ -27,7 +27,8 @@ def load_raw_data(path: Path = RAW_DATA_PATH) -> pd.DataFrame:
     if not path.exists():
         raise FileNotFoundError(
             f"Dataset não encontrado em '{path}'. "
-            "Baixe o Telco Customer Churn do Kaggle e salve em data/raw/telco_churn.csv."
+            "Baixe o Telco Customer Churn do Kaggle e salve em "
+            "data/raw/telco_churn.csv."
         )
 
     df = pd.read_csv(path)
@@ -81,7 +82,7 @@ def clean_data(df: pd.DataFrame, *, require_target: bool = True) -> pd.DataFrame
         )
         logger.info(
             "TotalCharges possui %d valores ausentes/em branco após coerção numérica "
-            "(%d com tenure == 0). Registros mantidos para imputação dentro do Pipeline.",
+            "(%d com tenure == 0). Registros mantidos para imputação no Pipeline.",
             missing_total_charges,
             zero_tenure_missing,
         )

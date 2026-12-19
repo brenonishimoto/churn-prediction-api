@@ -1,5 +1,5 @@
 {
-  "trained_at_utc": "2026-12-18T20:48:31.627471+00:00",
+  "trained_at_utc": "2026-12-19T18:13:18.249152+00:00",
   "dataset": {
     "total_samples": 7043,
     "train_samples": 5634,
@@ -12,6 +12,7 @@
     "n_splits": 5,
     "test_size": 0.2,
     "random_state": 42,
+    "prediction_threshold": 0.5,
     "selection_metric": "roc_auc",
     "tie_breaker_metric": "f1"
   },
@@ -35,8 +36,8 @@
         "std": 0.0424
       },
       "fit_time_seconds": {
-        "mean": 0.0406,
-        "std": 0.005
+        "mean": 0.0375,
+        "std": 0.0032
       }
     },
     "random_forest": {
@@ -57,8 +58,8 @@
         "std": 0.0256
       },
       "fit_time_seconds": {
-        "mean": 0.496,
-        "std": 0.0556
+        "mean": 0.5556,
+        "std": 0.0596
       }
     },
     "xgboost": {
@@ -79,8 +80,8 @@
         "std": 0.0288
       },
       "fit_time_seconds": {
-        "mean": 0.2741,
-        "std": 0.0797
+        "mean": 0.3613,
+        "std": 0.0903
       }
     }
   },

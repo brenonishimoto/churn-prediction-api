@@ -52,7 +52,8 @@ ALL_FEATURES: tuple[str, ...] = (
     NUMERIC_FEATURES + BINARY_NUMERIC_FEATURES + CATEGORICAL_FEATURES
 )
 
-# Faixas de risco usadas na camada de inferência
+# Threshold binário e faixas de risco usadas no treino e na camada de inferência
+PREDICTION_THRESHOLD = 0.5
 RISK_LOW_THRESHOLD = 0.35
 RISK_HIGH_THRESHOLD = 0.65
 
